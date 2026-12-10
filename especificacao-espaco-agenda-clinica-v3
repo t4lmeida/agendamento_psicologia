@@ -1,0 +1,692 @@
+# Especificação do Espaço da Agenda da Clínica — v3
+
+Documento de referência para recriar, em outra conta do Muse, um espaço idêntico ao espaço de agenda da clínica — porém **vazio**, sem nenhum dado real. Descreve apenas estrutura, aparência, textos, cores, layout e comportamento.
+
+> Regra seguida neste documento: nenhum nome, telefone, e-mail, valor ou horário real de paciente aparece aqui. Todos os exemplos usam marcadores genéricos como `[nome do paciente]`, `[telefone]`, `[valor]` e `[horário]`.
+
+> **O que mudou da v2 para a v3:** foram incorporadas **somente** as quatro mudanças verificadas abaixo, sem alterar o restante da especificação nem os valores padrão da v2. Quem recriar o espaço a partir deste documento obtém o mesmo espaço da v2, com estas diferenças:
+> 
+> 1. **Linguagem neutra de gênero:** o campo de identidade passa a ser “Nome do(a) psicólogo(a) (opcional)”; a mensagem padrão da manhã não tem mais o “Obrigada!” fixo e a assinatura com o nome configurado vale para as mensagens da manhã e da tarde.
+> 2. **Perfil de confirmação selecionável:** a regra de confirmação deixa de ser única e passa a ter três perfis (seção 0.5), mantendo a regra atual como padrão.
+> 3. **Sem agendamento:** novo indicador na tela principal e nova tela “Sem agendamento” (seções 1.4, 1.5 e 5).
+> 4. **Modo escuro:** regras de contraste e separação no modo escuro e botão de alternância claro/escuro dentro do espaço (seção 1.6). O modo claro não muda.
+> 
+> **Sobre a cópia de demonstração:** a cópia do espaço criada para demonstração usa o nome do profissional “Thiago Almeida” de propósito, como placeholder de demonstração — não é um erro de preenchimento. Ao recriar o espaço a partir deste documento, o campo nasce vazio, como indicado na seção 0.1.
+>
+> **O que mudou da v1 para a v2:** foi acrescentada **somente** a seção 0 (Configuração inicial). Nada de interface, funcionalidade, texto, cor ou comportamento foi alterado. Todos os valores que antes eram fixos no documento continuam existindo exatamente iguais, agora como **valores padrão** da configuração inicial. Quem responder à configuração aceitando todos os padrões obtém um espaço idêntico ao descrito na v1.
+
+---
+
+## 0. Configuração inicial (antes de ativar)
+
+Ao criar o espaço, ele nasce **vazio e inativo**: nenhuma tela da agenda pode ser usada até a configuração inicial ser concluída. A configuração é um assistente em passos, com todos os campos já preenchidos com os valores padrão indicados abaixo. Quem quiser o comportamento idêntico ao atual só confirma cada passo.
+
+- A configuração **não muda nenhuma tela, função ou regra** das seções seguintes. Os valores configurados apenas substituem os valores fixos que o documento indicava.
+- As configurações podem ser alteradas depois (opção `Configurações`), sem perder pacientes ou atendimentos já registrados.
+- Validação: o assistente só deixa avançar com valores coerentes (hora de fim depois da hora de início; pausa dentro do horário de atendimento; duração da sessão maior que zero). Se houver incoerência, aparece um erro e o avanço é bloqueado — sem alterar nada.
+
+### 0.1 Passo 1 — Identidade da clínica
+
+| Pergunta | Tipo | Padrão |
+|---|---|---|
+| Nome da clínica | Texto (opcional) | Vazio |
+| Nome do(a) psicólogo(a) | Texto (opcional) | Vazio |
+| Logo | Upload de imagem (opcional) | Sem logo |
+
+- Se o nome da clínica for informado, ele aparece no título do cabeçalho (seção 1.2) no lugar de “Sua clínica, organizada”. Se ficar vazio, o título original é mantido.
+- Se o nome do(a) psicólogo(a) for informado, ele é usado na assinatura das mensagens de confirmação (seção 6.4), tanto nas mensagens da manhã quanto nas da tarde. Se ficar vazio, a assinatura é omitida. O rótulo do campo é neutro de gênero: o profissional pode ser homem ou mulher.
+- Se uma logo for enviada, ela aparece no cabeçalho, antes do título. Se não for enviada, nada muda no cabeçalho.
+
+### 0.2 Passo 2 — Dias e horários de atendimento
+
+| Pergunta | Tipo | Padrão |
+|---|---|---|
+| Dias de atendimento | Caixas de seleção (domingo a sábado) | Segunda a sexta |
+| Hora de início do atendimento | Hora | 8h |
+| Hora de fim do atendimento | Hora | 20h |
+
+- Sessões podem terminar até 30 minutos após a hora de fim (padrão: até 20h30).
+- A grade da Disponibilidade (seção 3) mostra somente os dias e horários configurados aqui.
+
+### 0.3 Passo 3 — Duração da sessão
+
+| Pergunta | Tipo | Padrão |
+|---|---|---|
+| Duração padrão da sessão (min) | Seleção: 30, 40, 50, 60, 90 | 50 |
+
+- A duração padrão é usada como valor inicial nos formulários de paciente e de atendimento (seções 8.1 e 8.2). Continua sendo possível escolher outra duração em cada atendimento.
+
+### 0.4 Passo 4 — Pausa
+
+| Pergunta | Tipo | Padrão |
+|---|---|---|
+| Pausa | Hora de início e hora de fim, ou “Sem pausa” | 13h às 15h |
+
+- Se “Sem pausa” for escolhido, não há linhas de pausa na grade da Disponibilidade e a validação de travessia da pausa não se aplica.
+
+### 0.5 Passo 5 — Perfil de confirmação
+
+| Pergunta | Tipo | Padrão |
+|---|---|---|
+| Perfil de confirmação | Seleção: Dividido (manhã/tarde), Todas no dia anterior, Todas no início da semana | Dividido (manhã/tarde) |
+| Confirmar pacientes da manhã às (perfil Dividido) | Hora (dia anterior) | 19h do dia anterior |
+| Confirmar pacientes da tarde às (perfil Dividido) | Hora (mesmo dia) | 9h do mesmo dia |
+| Corte entre manhã e tarde (perfil Dividido) | Hora | 12h |
+| Confirmar todas as sessões às (perfil Todas no dia anterior) | Hora (dia anterior) | 19h do dia anterior |
+| Confirmar todas as sessões na segunda-feira às (perfil Todas no início da semana) | Hora (segunda-feira) | 9h |
+
+- **Dividido (manhã/tarde):** pacientes da manhã são confirmados às 19h do dia anterior; pacientes da tarde, às 9h do mesmo dia; o corte entre manhã e tarde é às 12h. É o perfil padrão e corresponde ao comportamento da v2.
+- **Todas no dia anterior:** todas as sessões, de manhã ou de tarde, são confirmadas no dia anterior, no horário configurado (padrão: 19h). Não há corte entre manhã e tarde neste perfil.
+- **Todas no início da semana:** todas as sessões da semana são confirmadas na segunda-feira, no horário configurado (padrão: 9h).
+- Somente os campos de horário do perfil escolhido aparecem no assistente; os demais ficam ocultos. O perfil pode ser trocado depois (opção `Configurações`), sem perder pacientes ou atendimentos já registrados; ao trocar, as confirmações devidas passam a seguir o novo perfil a partir daquele momento.
+- Os textos de regras da Agenda (seção 2.1) e de Confirmações (seção 6.1) passam a exibir o perfil e os horários configurados aqui. As mensagens padrão (seção 6.4) continuam as mesmas; só muda o momento em que cada uma é usada, conforme o perfil.
+
+### 0.6 Passo 6 — Cor principal
+
+| Pergunta | Tipo | Padrão |
+|---|---|---|
+| Cor de destaque do espaço | Seletor de cor | Verde-escuro `#2F5D50` |
+
+- A cor escolhida substitui o verde-escuro `#2F5D50` onde ele aparece (botões principais, aba ativa, dia selecionado, etc.).
+- Todas as demais cores da paleta (seção 1.1) permanecem exatamente as mesmas.
+
+### 0.7 Passo 7 — Google Calendar (opcional)
+
+| Pergunta | Tipo | Padrão |
+|---|---|---|
+| Conectar o Google Calendar agora? | Conectar agora / Pular | Pular |
+
+- Se pular, os atendimentos são salvos normalmente e a sincronização fica inativa até ser conectada depois. Nenhuma outra função depende dessa conexão.
+
+---
+
+## 1. Visão geral do espaço
+
+- **Tipo:** aplicativo de página única (single-page app), com abas internas — não são páginas separadas.
+- **Propósito:** organizar a agenda de uma clínica de psicologia que atende somente online (mas o espaço prevê também os formatos presencial e híbrido): cadastro administrativo de pacientes, agendamento de sessões (inclusive recorrentes), confirmação por WhatsApp, controle de pagamentos por período e sincronização em tempo real com o Google Calendar.
+- **Regra central:** o espaço guarda **somente dados administrativos** (contato, dia/hora fixos, valor, frequência, forma de pagamento e status). Não há nenhum campo de conteúdo clínico das sessões, e nenhum deve ser criado na recriação.
+
+### 1.1 Layout geral
+
+- Coluna única centralizada, com largura máxima de 1024 px (`max-w-5xl`), centralizada na tela.
+- Fundo da página: bege bem claro `#F7F3EE`.
+- Cartões: fundo branco, bordas bege `#E2DAD0`, cantos arredondados, sombra suave.
+- Tipografia: títulos em fonte serifada (Lora; se indisponível, Georgia); corpo em fonte sem serifa (Public Sans; se indisponível, fonte sem serifa do sistema).
+- Paleta (padrão; a cor de destaque pode ser alterada na configuração inicial, seção 0.6):
+  - Verde-escuro (cor de destaque principal): `#2F5D50`
+  - Terracota (alertas e valores pendentes): `#C17A5B`
+  - Dourado (detalhes): `#B9975B`
+  - Âmbar (atenção / a confirmar): tons de âmbar
+  - Cinza (ocupado / pausa / neutro)
+- Tema claro por padrão; existe também uma paleta de modo escuro definida no tema, com as regras da seção 1.6.
+- No celular, a barra de abas pode quebrar em duas linhas; os botões de ação principais viram botões flutuantes fixos no canto inferior direito; os formulários abrem como folha inferior (bottom-sheet).
+
+### 1.2 Cabeçalho (topo de todas as telas)
+
+No topo da página, sempre visível:
+
+- **Linha 1 (verde, letras pequenas, em caixa alta):** o dia da semana e a data de hoje, por extenso.
+- **Título (serifado, grande):** “Sua clínica, organizada” — ou o nome da clínica, se informado na configuração inicial (seção 0.1). Se uma logo foi enviada, ela aparece antes do título.
+- **Linha de resumo (texto curto, uma frase):** quantos atendimentos há hoje, quantos há amanhã e quantos aguardam confirmação.
+- **Botões no canto superior direito (desktop):**
+  - `+ Paciente` — botão em formato de pílula, fundo branco com contorno. Abre o formulário de novo paciente.
+  - `+ Atendimento` — botão em formato de pílula, fundo verde-escuro `#2F5D50` com texto branco. Abre o formulário de novo atendimento.
+- **No celular:** os mesmos dois botões aparecem como botões flutuantes fixos no canto inferior direito.
+
+### 1.3 Seletor de período (mês)
+
+Logo abaixo do cabeçalho:
+
+- Botão de seta para a esquerda, rótulo central com mês e ano (por exemplo, “Dezembro 2026”) e botão de seta para a direita.
+- Quando o mês exibido não é o mês atual, aparece um botão `Voltar ao mês atual`.
+- Texto explicativo abaixo: os totais de recebido/pendente e a lista de atendimentos seguem o mês escolhido.
+- O seletor afeta: os cartões de resumo do cabeçalho, a lista de “Próximos atendimentos” da Agenda e os totais do Financeiro.
+
+### 1.4 Cartões de resumo
+
+Cinco cartões em grade — 2 colunas no celular, 4 colunas no desktop (o quinto cartão quebra para a linha seguinte). Cada cartão tem um valor grande em fonte serifada e uma linha pequena de detalhe abaixo:
+
+1. **Pacientes ativos** — número de pacientes com status ativo (detalhe: quantidade total de pacientes).
+2. **Amanhã** — número de atendimentos do dia seguinte.
+3. **Recebido no mês** — valor total recebido no mês selecionado (detalhe: quantidade de sessões pagas).
+4. **Pendente no mês** — valor total pendente no mês selecionado (detalhe: quantidade de sessões pendentes).
+5. **Sem agendamento** — número de pacientes ativos sem nenhum atendimento futuro agendado (detalhe: quantidade total de pacientes ativos). Clicar neste cartão abre a tela Sem agendamento (seção 5).
+
+### 1.5 Barra de abas
+
+Barra fixa (sticky) logo abaixo do cabeçalho, com seis botões em formato de pílula:
+
+1. **Agenda**
+2. **Disponibilidade**
+3. **Pacientes** — mostra um contador com o número de pacientes.
+4. **Sem agendamento** — mostra um contador com o número de pacientes ativos sem agendamento.
+5. **Confirmações** — mostra um contador com o número de confirmações devidas.
+6. **Financeiro**
+
+- A aba ativa fica preenchida em verde-escuro com texto branco; as demais ficam brancas com contorno.
+- Trocar de aba fecha qualquer ficha de paciente aberta.
+
+### 1.6 Modo escuro
+
+- O espaço tem modo claro e modo escuro. O modo claro é o padrão e não muda (seção 1.1).
+- Há um botão de alternância claro/escuro dentro do espaço, no cabeçalho. A preferência escolhida é guardada e respeitada nas próximas visitas; sem escolha explícita, o espaço segue o tema do sistema/aparelho.
+- No modo escuro, o texto sobre a cor de destaque se adapta à cor escolhida: sobre cores escuras, o texto é branco; sobre cores claras, o texto é escuro. O contraste do texto sobre a cor de destaque é de, no mínimo, 4,5:1. A mesma regra vale onde a cor de destaque é usada como texto (por exemplo, a data no cabeçalho e os links de destaque): no modo escuro, usa-se uma variante clareada da cor de destaque, com contraste de, no mínimo, 4,5:1 sobre o fundo escuro.
+- No modo escuro, fundo, superfície e borda têm separação visível entre si: os cartões se destacam do fundo e as divisórias (incluindo a barra de abas fixa) são perceptíveis.
+- Os selos de contagem das abas usam uma pastilha translúcida clara sobre a cor de destaque (nunca preto translúcido), para continuarem legíveis no modo escuro.
+- Os pontos coloridos de status nos cartões da Agenda têm variante para o modo escuro, com contraste suficiente sobre a superfície escura.
+- Os demais selos de status/confirmação mantêm suas variantes de modo escuro já definidas (tons de verde, âmbar e cinza com texto claro).
+
+---
+
+## 2. Tela Agenda
+
+É a tela inicial do espaço.
+
+### 2.1 Seção “Confirmações de agora”
+
+Cartão com fundo verde-claro, no topo da Agenda:
+
+- Título com a contagem de confirmações devidas agora.
+- Texto explicativo sobre o perfil e o horário das confirmações, conforme configurado (seção 0.5). Perfil padrão (Dividido): pacientes da manhã são confirmados às 19h do dia anterior; pacientes da tarde, às 9h do mesmo dia.
+- Botão `Preparar confirmações` — leva para a aba Confirmações.
+- Pequenos selos (chips) listando cada confirmação devida, com data, hora e o rótulo do vencimento (por exemplo, “hoje às 9h”).
+
+### 2.2 Faixa de 7 dias
+
+- Faixa horizontal com 7 dias: de ontem até 5 dias à frente.
+- Cada dia mostra: abreviação do dia da semana, número do dia e quantidade de sessões naquele dia.
+- O dia selecionado fica preenchido em verde; os demais ficam brancos.
+- Botão `Hoje` para voltar ao dia atual.
+- Clicar em um dia exibe os atendimentos daquele dia abaixo.
+
+### 2.3 Cartões de atendimento do dia
+
+Para cada atendimento do dia selecionado, um cartão com:
+
+- **À esquerda:** horário de início, duração em minutos e horário de término, com um ponto colorido indicando o status.
+- **Nome do paciente** como botão (clicar abre a ficha do paciente na aba Pacientes).
+- **Selos (pills):** selo de status (Agendado, Realizado, Cancelado, Falta ou Remarcado) e selo de confirmação — `✓ Confirmado` em verde ou `⏳ A confirmar` em âmbar.
+- **Linha de detalhes:** modalidade (Online/Presencial), valor da sessão e forma/estado do pagamento.
+- **Observações administrativas** (quando houver), em texto discreto.
+- **Cores do cartão:**
+  - Agendado e confirmado: fundo verde-claro com borda esquerda verde.
+  - Agendado e não confirmado: fundo âmbar-claro com borda esquerda âmbar.
+  - Demais status: cartão branco comum.
+
+**Botões de ação do cartão** (aparecem conforme o status):
+
+- `Marcar confirmado` — somente quando ainda não confirmado.
+- `Marcar realizado` — marca a sessão como realizada.
+- `Falta` — marca que o paciente faltou.
+- `Marcar pago` / `Voltar p/ pendente` — alterna o pagamento (reversível).
+- `Editar` — abre o formulário de atendimento preenchido.
+- `Excluir` — abre o modal de confirmação de exclusão.
+
+### 2.4 Lista “Próximos atendimentos”
+
+- Lista dos próximos atendimentos do mês selecionado: até 10 itens quando o mês é o atual; até 20 itens quando é outro mês.
+- Cada item mostra: iniciais do paciente em um círculo (avatar), nome, selo de confirmação, dia da semana, data e hora, modalidade, valor e estado do pagamento.
+
+### 2.5 Estados vazios
+
+- **Dia sem atendimentos:** cartão tracejado com o texto de dia livre e botão `Agendar atendimento`.
+- **Nenhum paciente cadastrado:** cartão verde orientando a cadastrar o primeiro paciente.
+
+---
+
+## 3. Tela Disponibilidade
+
+Serve para verificar horários livres antes de agendar alguém novo, com aparência semelhante ao Google Agenda.
+
+### 3.1 Cartão introdutório
+
+Texto explicando as regras, conforme configurado na seção 0. Valores padrão:
+
+- Atendimento de segunda a sexta, das 8h às 20h, em passos de 30 minutos; as sessões podem terminar às 20h30 (por exemplo, uma sessão iniciada às 19h30).
+- Pausa das 13h às 15h (sem sessões às 13h ou 14h).
+- Regra de 1 hora: uma sessão só pode começar se houver pelo menos 1 hora livre antes do próximo compromisso, da pausa ou do fim do expediente.
+
+**Legenda (selos):**
+
+- `Livre` (verde)
+- `Ocupado` (cinza)
+- `Pausa` (cinza)
+- `< 1h` (âmbar)
+- Fora do horário / fim de semana
+
+### 3.2 Navegador de semana
+
+- Setas para semana anterior e próxima, rótulo com o intervalo da semana, selo `Semana atual`, contagem de horários livres na semana e botão `Exportar semana`.
+- Quando a semana exibida não é a atual, aparece um botão `Semana atual` para voltar.
+- Por padrão, abre na semana atual (se for fim de semana, abre na segunda-feira seguinte).
+
+### 3.3 Grade semanal
+
+- Coluna de horários do início ao fim do atendimento configurado (padrão: 8h às 20h), em linhas de 30 minutos, e uma coluna por dia de atendimento configurado (padrão: segunda a sexta).
+- **Célula livre:** botão verde `Livre`. Clicar abre o formulário de novo atendimento já preenchido com aquela data e hora.
+- **Célula ocupada:** cinza, mostra o nome do ocupante e o intervalo de tempo. Não é clicável.
+- **Linhas da pausa (padrão 13h–15h):** cinza, com o texto `Pausa`. Não aparecem se “Sem pausa” foi escolhido na configuração.
+- **Célula `< 1h`:** âmbar, indica que o intervalo livre é menor que 1 hora. Não é clicável.
+
+### 3.4 Lista de horários livres por dia
+
+Abaixo da grade, para cada dia da semana:
+
+- Lista dos horários de início livres como botões em formato de pílula verde — clicar abre o formulário de atendimento pré-preenchido com aquele dia e hora.
+- Botão `Exportar dia` por dia.
+
+**Exportar:** o botão `Exportar semana` e os botões `Exportar dia` copiam um texto com os horários livres para a área de transferência; se o navegador bloquear a cópia, o sistema baixa um arquivo `.txt` com o mesmo conteúdo. Após copiar, o botão mostra brevemente `Copiado ✓`.
+
+---
+
+## 4. Tela Pacientes
+
+### 4.1 Lista de pacientes
+
+- **Campo de busca:** com o texto de exemplo “Buscar por nome, telefone ou e-mail…”. Filtra os cartões enquanto se digita.
+- **Filtros de status (pílulas):** Todos, Ativo, Pausado, Alta, Inativo.
+
+**Cartão de cada paciente** (grade de 1 coluna no celular, 2 no desktop), mostrando:
+
+- Iniciais do paciente em um círculo (avatar).
+- Nome completo e selo de status.
+- Telefone e frequência.
+- Dia da semana e horário fixos.
+- Valor por sessão.
+- Forma de pagamento.
+- Quantidade de pagamentos pendentes (em terracota).
+- Próximo atendimento (em verde).
+
+Clicar no cartão abre a ficha do paciente.
+
+### 4.2 Ficha do paciente (“Ficha administrativa”)
+
+- Link de voltar: `← Todos os pacientes`.
+- Iniciais grandes em círculo, nome completo e selo de status.
+- Grade de campos (somente leitura):
+  - Telefone/WhatsApp (como link `tel:`)
+  - E-mail
+  - Dia e horário fixos
+  - Valor da sessão
+  - Frequência
+  - Forma de pagamento
+  - Modalidade e duração da sessão
+  - Data de início do acompanhamento
+  - Total pendente (ou `Em dia`, quando não há pendências)
+- Linha com o próximo atendimento.
+- Caixa de observações administrativas.
+- Selos (chips) com: sessões realizadas, valor recebido e total de atendimentos.
+- **Botões:**
+  - `+ Agendar sessão` — abre o formulário de atendimento com o paciente já selecionado.
+  - `Editar ficha` — abre o formulário de paciente preenchido.
+  - `Excluir paciente` — botão vermelho, alinhado à direita; abre o modal de confirmação (excluir o paciente remove também seus atendimentos).
+
+### 4.3 Histórico de atendimentos e pagamentos
+
+Abaixo da ficha:
+
+- Título “Histórico de atendimentos e pagamentos”.
+- Lista de até 16 atendimentos, do mais recente ao mais antigo, cada um com: data, hora, duração e modalidade; selo de status; valor; forma de pagamento; estado Pago/Pendente e estado de confirmação.
+- Botões por linha: `Marcar pago`, `Editar` e `Excluir`.
+- Nota no rodapé da ficha: a ficha contém apenas dados administrativos de agenda e cobrança, sem conteúdo clínico.
+
+---
+
+## 5. Tela Sem agendamento
+
+Lista os pacientes ativos que não têm nenhuma sessão futura marcada, para que nenhum paciente ativo fique sem agendamento.
+
+### 5.1 Definição
+
+- Um paciente entra nesta tela quando tem status **Ativo** e não possui nenhum atendimento futuro, ou seja, nenhum atendimento com data maior ou igual a hoje e status Agendado.
+- Atendimentos Cancelados, com Falta ou já realizados no passado não contam como agendamento futuro.
+- Pacientes com status Pausado, Alta ou Inativo não aparecem nesta tela.
+- A lista e o contador são atualizados automaticamente quando um atendimento é criado, cancelado, remarcado ou tem o status alterado — sem precisar recarregar a configuração.
+
+### 5.2 Lista
+
+Cada linha mostra:
+
+- Iniciais do paciente em um círculo (avatar) e nome completo.
+- Telefone/WhatsApp.
+- Dia da semana e horário fixos.
+- Valor por sessão.
+- Data da última sessão realizada, ou o texto “Nenhuma sessão registrada ainda”, quando o paciente nunca teve uma sessão.
+
+**Botões por linha:**
+
+- `+ Agendar sessão` — abre o formulário de atendimento (seção 8.2) já com o paciente selecionado.
+- Clicar no nome do paciente abre a ficha do paciente na aba Pacientes.
+
+### 5.3 Estado vazio
+
+- Quando não há nenhum paciente ativo sem agendamento, a tela mostra um cartão informando que todos os pacientes ativos têm sessão marcada.
+
+---
+
+## 6. Tela Confirmações
+
+### 6.1 Texto de regras (topo)
+
+Explica que as confirmações são preparadas, mas nada é enviado automaticamente. Perfil e horários conforme configurado (seção 0.5). Perfil padrão (Dividido):
+
+- Pacientes da manhã: confirmar às 19h do dia anterior.
+- Pacientes da tarde: confirmar às 9h do mesmo dia.
+- A mensagem é aberta no WhatsApp para revisão e envio manual.
+
+Nos demais perfis, o texto exibe o perfil escolhido e o horário configurado para ele, e as seções abaixo listam as confirmações devidas segundo esse perfil.
+
+### 6.2 Seções
+
+1. **Confirmar agora** — confirmações devidas neste momento.
+2. **Amanhã à tarde** — atendimentos da tarde do dia seguinte (para confirmar amanhã às 9h).
+3. **Já confirmados (hoje e amanhã)** — pacientes já marcados como confirmados.
+4. **Próximos dias** — lista compacta, até 8 itens.
+
+### 6.3 Cartão de confirmação
+
+Cada cartão mostra:
+
+- Iniciais do paciente em círculo, nome e selo de confirmação.
+- Dia da semana, data e hora, modalidade, rótulo do vencimento e telefone (ou o texto “sem WhatsApp cadastrado”, quando não há telefone).
+- **Área de texto editável** (campo de várias linhas) com a mensagem padrão já preenchida. Rótulo: mensagem padrão — personalizar somente se desejado, revisar antes de enviar.
+- Link `Voltar para a mensagem padrão`, que aparece quando a mensagem foi editada.
+- **Botões:**
+  - `Abrir no WhatsApp e enviar` — botão verde, abre um link `wa.me` com o telefone (somente dígitos) e a mensagem codificada na URL, para envio manual no WhatsApp.
+  - `Copiar mensagem` — copia o texto; após copiar, mostra `Copiada ✓`.
+  - `Marcar como confirmado` / `Desfazer confirmação` — alterna o estado de confirmação.
+
+### 6.4 Mensagens padrão
+
+Duas mensagens padrão, escolhidas conforme o horário da sessão e o corte configurado (padrão: 12h):
+
+- **Manhã (sessões antes das 12h):**
+  > “Olá, [nome]! Tudo bem? Passando para confirmar nossa sessão de amanhã, [dia] às [hora]. Pode me confirmar, por favor? – [nome do(a) psicólogo(a)]”
+  >
+  > Para confirmações no mesmo dia pela manhã, a palavra “amanhã” é substituída por “hoje”.
+- **Tarde (sessões a partir das 12h):**
+  > “Olá, [nome]! Tudo bem? Posso confirmar nossa sessão de hoje, às [hora]? – [nome do(a) psicólogo(a)]”
+
+- A escolha entre a mensagem da manhã e a da tarde continua sendo pelo horário da sessão (antes ou a partir das 12h), em qualquer perfil de confirmação.
+- A assinatura com o nome configurado aparece nas mensagens da manhã e da tarde. Se o nome estiver vazio, a assinatura é omitida nas duas. Não há nenhuma palavra de agradecimento com marcação de gênero fixada nas mensagens padrão.
+
+Mensagens personalizadas só são usadas quando a psicóloga indica uma para aquele paciente; nunca inventar personalização.
+
+---
+
+## 7. Tela Financeiro
+
+### 7.1 Navegador de mês
+
+- Setas para mês anterior e próximo, rótulo central com mês e ano.
+- Limitado ao último mês que possui atendimentos.
+- Nota: os pagamentos ficam pendentes até serem marcados como pagos.
+
+### 7.2 Cartões de resumo do mês
+
+Três cartões, cada um com um valor grande e uma linha de detalhe com a quantidade:
+
+1. **Recebido no mês** — total recebido no mês exibido.
+2. **Pendente no mês** — total pendente no mês exibido (valor em terracota).
+3. **Previsto no mês** — total previsto (recebido + pendente) no mês exibido.
+
+Importante: os totais de pendente incluem **somente os atendimentos do mês exibido** (realizados e não pagos, mais agendados e pendentes) — nunca de meses futuros.
+
+### 7.3 Seções
+
+1. **Resumo do mês — quem pagou:** uma linha por pessoa, com iniciais em círculo, quantidade de sessões e total pago; no rodapé, uma linha com o total geral.
+2. **⚠ Pendentes de pagamento:** até 20 linhas, cada uma com data, hora, status, forma de pagamento, valor e um botão verde `Marcar pago`.
+3. **Por paciente:** para cada paciente, valor por sessão, sessões realizadas, total recebido e valor pendente.
+
+---
+
+## 8. Modais (formulários)
+
+Todos os formulários abrem como modal sobre um fundo escuro semitransparente, com botão de fechar `×` no canto superior direito. No celular, abrem como folha inferior; no desktop, centralizados, com largura máxima de aproximadamente 512 px.
+
+### 8.1 Formulário de paciente (“Novo paciente” / “Editar ficha do paciente”)
+
+Subtítulo: “Só dados administrativos… Sem conteúdo clínico.”
+
+Campos, nesta ordem:
+
+| Campo | Tipo | Observações |
+|---|---|---|
+| Nome completo * | Texto | Obrigatório; mostra erro se vazio |
+| Telefone/WhatsApp | Texto | |
+| E-mail | Texto | |
+| Dia do atendimento | Seleção | Sem dia fixo, Segunda, Terça, Quarta, Quinta, Sexta, Sábado, Domingo |
+| Horário | Hora | |
+| Valor da sessão (R$) | Texto decimal | Aceita centavos |
+| Duração (min) | Número | Padrão: o configurado (seção 0.3; padrão 50) |
+| Frequência | Seleção | Semanal, Quinzenal, Mensal, Avulso |
+| Modalidade | Seleção | Presencial, Online, Híbrido |
+| Status | Seleção | Ativo, Pausado, Alta, Inativo |
+| Forma de pagamento | Seleção | Pix, Dinheiro, Cartão de crédito, Cartão de débito, Transferência, Boleto, Convênio |
+| Início do acompanhamento | Data | Padrão: hoje |
+| Observações administrativas | Texto de várias linhas | Somente dados administrativos |
+
+Rodapé: botão `Cancelar` e botão principal `Cadastrar paciente` (na criação) ou `Salvar alterações` (na edição). Durante o salvamento, o botão mostra `Salvando…`.
+
+Observação: data de nascimento, CPF, endereço e contato de emergência existem na estrutura de dados, mas **não são editáveis neste formulário** — ao editar, os valores anteriores são mantidos sem alteração.
+
+### 8.2 Formulário de atendimento (“Novo atendimento” / “Editar atendimento”)
+
+Subtítulo: o pagamento nasce pendente e salvar cria/atualiza o evento no Google Calendar imediatamente.
+
+Campos, nesta ordem:
+
+| Campo | Tipo | Observações |
+|---|---|---|
+| Paciente cadastrado * | Seleção | Lista cada paciente com seu dia/hora fixos e status não ativo; ao trocar de paciente, preenche automaticamente valor, duração, horário, forma de pagamento e formato a partir da ficha |
+| Data * | Data | Obrigatória |
+| Horário * | Hora | Obrigatório |
+| Agendamento recorrente | Caixa de seleção | Somente em novos atendimentos; exibe os dois campos abaixo |
+| Repetir | Seleção | Semanal, a cada 2 semanas, a cada 4 semanas |
+| Nº de sessões | Seleção | 4, 8, 12, 16, 24 |
+| Duração | Seleção | 30, 40, 50, 60, 90 minutos |
+| Formato | Seleção | Presencial, Online |
+| Status | Seleção | Agendado, Realizado, Cancelado, Falta, Remarcado |
+| Valor (R$) | Texto decimal | Aceita centavos |
+| Pagamento | Seleção | Pendente, Pago |
+| Forma de pagamento | Seleção | Pix, Dinheiro, Cartão de crédito, Cartão de débito, Transferência, Boleto, Convênio |
+| Confirmação (véspera) | Seleção | A confirmar, Confirmado |
+| Observações administrativas | Texto de várias linhas | |
+
+Abaixo do campo de paciente, há o link `+ É um contato novo? Cadastrar ficha primeiro`.
+
+**Validação de conflito:** ao escolher data/hora, o sistema verifica sobreposição com outros atendimentos, travessia da pausa (se houver pausa configurada) e estouro do fim do expediente. Se houver conflito, aparece um aviso âmbar em tempo real e o envio é bloqueado com a mesma mensagem como erro. Editar sem mudar data, hora ou duração não dispara a validação.
+
+**Botão de envio:** `Agendar` (atendimento único), `Criar N sessões` (recorrente, com N igual ao número de sessões) ou `Salvar` (na edição).
+
+**Se não houver nenhum paciente cadastrado:** o modal mostra apenas um texto explicativo e um único botão `Cadastrar paciente agora`.
+
+### 8.3 Modal de exclusão
+
+- Fundo escuro semitransparente.
+- Título: `Excluir paciente?` ou `Excluir atendimento?`.
+- Texto nomeando o item e informando que a remoção é permanente; no caso do paciente, informa que seus atendimentos também serão removidos.
+- Botões: `Cancelar` e `Excluir` (vermelho).
+
+---
+
+## 9. Fluxos completos
+
+### 9.1 Cadastrar paciente
+
+1. Clicar em `+ Paciente` (cabeçalho ou botão flutuante).
+2. Preencher o formulário de paciente (seção 8.1). Nome completo é obrigatório.
+3. Clicar em `Cadastrar paciente`.
+4. O paciente aparece na lista da aba Pacientes e fica disponível no seletor do formulário de atendimento.
+
+### 9.2 Agendar consulta
+
+1. Clicar em `+ Atendimento`, em uma célula `Livre` da Disponibilidade, no botão `Agendar atendimento` de um dia vazio, ou em `+ Agendar sessão` na ficha do paciente.
+2. Selecionar um paciente já cadastrado (obrigatório — não é possível agendar sem ficha; se for um contato novo, cadastrar a ficha primeiro).
+3. Informar data e hora (quando aberto a partir de uma célula livre ou da ficha, os campos já vêm preenchidos).
+4. Opcionalmente, marcar `Agendamento recorrente` e escolher a repetição e o número de sessões.
+5. Ajustar duração, formato, valor, pagamento e confirmação, se necessário.
+6. O sistema valida conflitos e a regra de 1 hora; se houver conflito, o envio é bloqueado.
+7. Clicar em `Agendar` (ou `Criar N sessões`).
+8. O atendimento é criado e o evento correspondente é criado no Google Calendar em tempo real.
+
+### 9.3 Confirmar atendimento
+
+1. Abrir a aba Confirmações (ou clicar em `Preparar confirmações` na Agenda).
+2. Localizar o cartão do paciente na seção devida (`Confirmar agora` ou `Amanhã à tarde`).
+3. Revisar a mensagem padrão no campo de texto; editar somente se desejado.
+4. Clicar em `Abrir no WhatsApp e enviar` — o WhatsApp abre com a mensagem já preenchida; o envio é feito manualmente pela psicóloga.
+5. Clicar em `Marcar como confirmado` para registrar a confirmação no espaço.
+6. Alternativa rápida: no cartão do dia, na Agenda, clicar em `Marcar confirmado`.
+7. Nada é enviado automaticamente pelo espaço em nenhum momento.
+
+### 9.4 Remarcar atendimento
+
+1. No cartão do atendimento (Agenda) ou na linha do histórico (ficha do paciente), clicar em `Editar`.
+2. Alterar a data e/ou o horário (e o status, se necessário).
+3. O sistema aplica as mesmas validações de conflito e de 1 hora.
+4. Clicar em `Salvar`.
+5. O evento correspondente no Google Calendar é atualizado.
+
+### 9.5 Cancelar atendimento e registrar falta
+
+- **Cancelar:** no formulário de atendimento, mudar o Status para `Cancelado` e salvar; ou clicar em `Excluir` e confirmar. Cancelar remove o evento do Google Calendar.
+- **Falta:** no cartão do atendimento, clicar em `Falta`. O registro é mantido como sessão não realizada (não é cobrado como sessão feita) e o atendimento continua visível no histórico.
+- **Excluir:** no cartão ou no histórico, clicar em `Excluir` e confirmar no modal. A remoção é permanente e o evento do Google Calendar é removido.
+
+### 9.6 Registrar pagamento
+
+- No cartão do dia (Agenda), clicar em `Marcar pago`.
+- Ou, na ficha do paciente, clicar em `Marcar pago` na linha do histórico.
+- Ou, na aba Financeiro, clicar em `Marcar pago` na linha de pendentes.
+- O pagamento pode ser revertido com `Voltar p/ pendente`.
+- Os totais do Financeiro e do cabeçalho são atualizados apenas para o mês daquele atendimento.
+
+---
+
+## 10. Estrutura dos dados
+
+Os valores monetários são guardados como **número inteiro de centavos** (por exemplo, o valor de uma sessão de R$ 100,00 é guardado como `10000`; R$ 72,50 como `7250`). A exibição converte para reais.
+
+### 10.1 Paciente
+
+| Campo | Descrição |
+|---|---|
+| id | Identificador único |
+| name | Nome completo |
+| phone | Telefone/WhatsApp |
+| email | E-mail |
+| birthDate | Data de nascimento (existe na estrutura, não editável no formulário) |
+| cpf | CPF (existe na estrutura, não editável no formulário) |
+| address | Endereço (existe na estrutura, não editável no formulário) |
+| emergencyContact | Contato de emergência (existe na estrutura, não editável no formulário) |
+| status | Ativo, Pausado, Alta ou Inativo |
+| fee | Valor da sessão, em centavos |
+| sessionDuration | Duração padrão da sessão em minutos (padrão: o configurado, seção 0.3) |
+| frequency | Semanal, Quinzenal, Mensal ou Avulso (padrão: Semanal) |
+| modality | Presencial, Online ou Híbrido (padrão: Presencial) |
+| notes | Observações administrativas |
+| startDate | Data de início do acompanhamento |
+| scheduleWeekday | Dia fixo da semana |
+| scheduleTime | Horário fixo |
+| paymentMethod | Forma de pagamento |
+| createdAt | Data de criação do registro |
+
+### 10.2 Agendamento
+
+| Campo | Descrição |
+|---|---|
+| id | Identificador único |
+| patientId | Identificador do paciente |
+| patientName | Nome do paciente (cópia guardada no agendamento) |
+| date | Data, no formato AAAA-MM-DD |
+| time | Hora, no formato HH:MM |
+| duration | Duração em minutos (padrão: o configurado, seção 0.3) |
+| type | Presencial ou Online |
+| status | Agendado, Realizado, Cancelado, Falta ou Remarcado |
+| value | Valor da sessão, em centavos |
+| paid | 0 (pendente) ou 1 (pago) |
+| paymentMethod | Forma de pagamento |
+| confirmed | 0 (a confirmar) ou 1 (confirmado) |
+| googleEventId | Identificador do evento correspondente no Google Calendar |
+| notes | Observações administrativas |
+| createdAt | Data de criação do registro |
+
+### 10.3 Tabela legada (não usada pela interface atual)
+
+Existe ainda uma tabela de notas de sessão (`session_notes`), com os campos id, patientId, patientName, appointmentId, date, title, content e createdAt. Ela está vazia e a interface atual não a utiliza — **não deve ser recriada como funcionalidade**, pois contraria a regra de não registrar conteúdo clínico.
+
+### 10.4 Ações disponíveis no espaço
+
+- Pacientes: listar, criar, atualizar e excluir (excluir remove também os atendimentos vinculados e seus eventos do Google Calendar).
+- Atendimentos: listar, criar, criar série recorrente (intervalo de 1 a 4 semanas, de 2 a 24 ocorrências), atualizar e excluir.
+- Notas: listar, criar, atualizar e excluir (legado, sem uso na interface).
+
+### 10.5 Configurações do espaço (nova tabela)
+
+Um único registro com as respostas da configuração inicial (seção 0). Nenhum dado de paciente é guardado aqui.
+
+| Campo | Descrição |
+|---|---|
+| clinicName | Nome da clínica (opcional; vazio mantém o título original) |
+| psychologistName | Nome do(a) psicólogo(a) (opcional; vazio omite a assinatura) |
+| logoUrl | Endereço da imagem da logo (opcional; vazio não exibe logo) |
+| primaryColor | Cor de destaque (padrão: `#2F5D50`) |
+| workingDays | Dias de atendimento (padrão: segunda a sexta) |
+| workStart | Hora de início do atendimento (padrão: `08:00`) |
+| workEnd | Hora de fim do atendimento (padrão: `20:00`) |
+| sessionDurationDefault | Duração padrão da sessão em minutos (padrão: `50`) |
+| pauseStart | Início da pausa (padrão: `13:00`; vazio = sem pausa) |
+| pauseEnd | Fim da pausa (padrão: `15:00`; vazio = sem pausa) |
+| confirmMorningTime | Horário de confirmação da manhã (padrão: `19:00` do dia anterior) |
+| confirmAfternoonTime | Horário de confirmação da tarde (padrão: `09:00` do mesmo dia) |
+| morningCutoff | Corte entre manhã e tarde (padrão: `12:00`) |
+| confirmProfile | Perfil de confirmação: `dividido`, `dia_anterior` ou `inicio_semana` (padrão: `dividido`) |
+| confirmDayBeforeTime | Horário de confirmação do perfil dia anterior (padrão: `19:00` do dia anterior) |
+| confirmWeekTime | Horário de confirmação do perfil início da semana (padrão: `09:00` de segunda-feira) |
+| googleCalendarConnected | 0 (não conectado) ou 1 (conectado) |
+
+---
+
+## 11. Regras de negócio
+
+1. **Horário de funcionamento:** conforme configurado (padrão: segunda a sexta, das 8h às 20h. Sessões podem terminar às 20h30.)
+2. **Pausa:** conforme configurado (padrão: das 13h às 15h — não há sessões às 13h ou 14h. Se “Sem pausa” foi escolhido, esta regra não se aplica.)
+3. **Regra de 1 hora:** uma sessão só pode começar se houver pelo menos 1 hora livre antes do próximo atendimento, da pausa ou do fim do expediente. Intervalos menores aparecem como `< 1h` na Disponibilidade e bloqueiam o agendamento.
+4. **Grade de disponibilidade:** passos de 30 minutos.
+5. **Duração padrão da sessão:** conforme configurado (padrão: 50 minutos).
+6. **Valores em centavos:** todos os valores monetários são guardados como inteiros de centavos.
+7. **Pagamento nasce pendente:** todo atendimento é criado como pendente e só passa a pago por confirmação explícita da psicóloga.
+8. **Confirmações:** conforme o perfil configurado (seção 0.5). Perfil padrão (Dividido): pacientes da manhã são confirmados às 19h do dia anterior; pacientes da tarde, às 9h do mesmo dia; o corte entre manhã e tarde é às 12h. Nos demais perfis, todas as sessões são confirmadas no dia anterior ou no início da semana, no horário configurado. As mensagens padrão de manhã e de tarde são diferentes (seção 6.4) e a assinatura com o nome configurado vale para as duas. Nada é enviado automaticamente.
+9. **Financeiro por período:** os totais de recebido e pendente são sempre do mês exibido; mudar o mês muda os totais e as listas.
+10. **Google Calendar em tempo real:** criar, alterar, cancelar ou excluir um atendimento no espaço cria, atualiza ou exclui imediatamente o evento correspondente no Google Calendar. Título do evento: “[nome do paciente] – Sessão online” (ou “Sessão presencial”, conforme o formato). Fuso horário: America/Sao_Paulo. Descrição apenas administrativa (modalidade, valor e estado do pagamento), sem convidados e sem conteúdo clínico. O identificador do evento é guardado no agendamento. Uma falha no Google nunca impede o salvamento do atendimento.
+11. **Recesso:** período sem atendimentos (definido pela psicóloga). Atendimentos recorrentes dentro do recesso são removidos; a agenda é retomada após o recesso.
+12. **Aprovação:** nunca agendar, cancelar ou enviar mensagem sem aprovação prévia da psicóloga. Se faltar informação, perguntar antes de continuar.
+13. **Confidencialidade:** os dados dos pacientes são confidenciais e não devem ser compartilhados nem usados para outra finalidade.
+14. **Sem agendamento:** a tela Sem agendamento (seção 5) lista somente pacientes ativos sem atendimento futuro agendado; a contagem e a lista são atualizadas automaticamente.
+15. **Modo escuro:** no modo escuro, o texto sobre a cor de destaque tem contraste de, no mínimo, 4,5:1; fundo, superfície e borda têm separação visível; há um botão de alternância claro/escuro dentro do espaço (seção 1.6). O modo claro não muda.
+
+---
+
+## 12. Checklist para a recriação
+
+- [ ] Configuração inicial (seção 0) antes de ativar o espaço, com todos os padrões iguais ao comportamento atual.
+- [ ] Configurações editáveis depois, sem perder pacientes ou atendimentos.
+- [ ] Cabeçalho com data, título, resumo e botões `+ Paciente` / `+ Atendimento`.
+- [ ] Seletor de mês controlando totais e listas.
+- [ ] Quatro cartões de resumo (pacientes ativos, amanhã, recebido, pendente).
+- [ ] Cinco abas: Agenda, Disponibilidade, Pacientes, Confirmações, Financeiro.
+- [ ] Agenda: confirmações de agora, faixa de 7 dias, cartões do dia com ações, próximos atendimentos, estados vazios.
+- [ ] Disponibilidade: grade semanal de 30 minutos, pausa configurada, regra de 1 hora, exportação por dia e por semana.
+- [ ] Pacientes: busca, filtros de status, cartões, ficha administrativa e histórico.
+- [ ] Confirmações: seções por vencimento, mensagem padrão editável, link `wa.me`, marcar/desfazer confirmação.
+- [ ] Tela Sem agendamento com indicador na tela principal, lista de pacientes ativos sem agendamento e botão `+ Agendar sessão`.
+- [ ] Perfil de confirmação selecionável (Dividido como padrão, Todas no dia anterior, Todas no início da semana).
+- [ ] Linguagem neutra de gênero: campo “Nome do(a) psicólogo(a)”, sem “Obrigada!” fixo, assinatura nas mensagens da manhã e da tarde.
+- [ ] Modo escuro com contraste mínimo de 4,5:1 sobre a cor de destaque, separação entre fundo/superfície/borda e botão de alternância claro/escuro; modo claro inalterado.
+- [ ] Financeiro: totais por mês, quem pagou, pendentes com `Marcar pago`, resumo por paciente.
+- [ ] Formulários de paciente e de atendimento com os campos e opções exatos das seções 8.1 e 8.2.
+- [ ] Modal de exclusão com confirmação.
+- [ ] Regras de negócio da seção 11, incluindo sincronização com o Google Calendar.
+- [ ] Começar com o espaço **vazio** (sem pacientes e sem atendimentos).
+- [ ] Não incluir campos de conteúdo clínico.
