@@ -29,6 +29,9 @@ Um espaço de agenda para clínica de psicologia, com:
 | `README.md` | Este arquivo |
 | `assets/logo-psi-clinica-simbolo.webp` | Logo-símbolo: símbolo Psi em vinho com um pequeno calendário verde, sem texto |
 
+## Custo de Tokens Aproximado
+No meu teste foram gastos 150.000 tokens do Muse.ai, aguardando mais pessoas utilizarem para trazer um valor médio.
+
 ## Como criar a sua agenda
 
 1. Crie a sua conta no Muse, com o seu e-mail.
